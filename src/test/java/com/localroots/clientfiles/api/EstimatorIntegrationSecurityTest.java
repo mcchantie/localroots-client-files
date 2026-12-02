@@ -1,6 +1,7 @@
 package com.localroots.clientfiles.api;
 
 import com.localroots.clientfiles.attachment.EstimateQuoteAssignmentService;
+import com.localroots.clientfiles.attachment.QuoteRequestArchive;
 import com.localroots.clientfiles.common.GlobalExceptionHandler;
 import com.localroots.clientfiles.config.CorsProperties;
 import com.localroots.clientfiles.security.*;
@@ -27,6 +28,7 @@ class EstimatorIntegrationSecurityTest {
         @Bean AuthenticationProperties authenticationProperties() {return new AuthenticationProperties();}
         @Bean ClientFilesSecurityProperties securityProperties() {return new ClientFilesSecurityProperties();}
         @Bean CorsProperties corsProperties() {return new CorsProperties();}
+        @Bean QuoteRequestArchive archive() {return mock(QuoteRequestArchive.class);}
         @Bean EstimateQuoteAssignmentService assignments() {return mock(EstimateQuoteAssignmentService.class);}
     }
     AnnotationConfigWebApplicationContext context;
@@ -47,6 +49,19 @@ class EstimatorIntegrationSecurityTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.contactId").value(contact.toString()));
         mvc.perform(get("/api/v1/attachments").header("X-Estimator-Key",KEY)).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/internal/estimator/other").header("X-Estimator-Key",KEY)).andExpect(status().isUnauthorized());
+    }
+    @Test void requestArchiveRequiresAServiceKeyAndAcceptsAnAuthenticatedDelivery() throws Exception {
+        UUID requestId = UUID.randomUUID();
+        var requestPath = "/api/internal/estimator/attachments/quote-requests/" + requestId;
+        var requestBody = """
+            {"estimateId":"%s","contactId":"%s","summary":"Customer selected a moderate application"}
+            """.formatted(estimate, contact);
+        mvc.perform(post(requestPath).contentType("application/json").content(requestBody)
+            .header("X-Estimator-Tenant", tenant.toString())).andExpect(status().isUnauthorized());
+        mvc.perform(post(requestPath).contentType("application/json").content(requestBody)
+            .header("X-Estimator-Tenant", tenant.toString()).header("X-Estimator-Key", KEY)).andExpect(status().isNoContent());
+        verify(context.getBean(QuoteRequestArchive.class)).save(tenant, requestId,
+            new QuoteRequestArchive.Request(estimate, contact, "Customer selected a moderate application"));
     }
     @Test void missingOrWrongServiceKeyIsRejectedByTheActualHttpEndpoint() throws Exception {
         mvc.perform(post(path()).contentType("application/json").content(body()).header("X-Estimator-Tenant",tenant.toString())).andExpect(status().isUnauthorized());

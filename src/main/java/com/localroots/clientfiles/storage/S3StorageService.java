@@ -12,6 +12,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.ChecksumMode;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
@@ -297,6 +298,13 @@ public class S3StorageService {
                 URI.create(presigned.url().toString()),
                 expiresAt
         );
+    }
+
+    public String putText(String key, byte[] bytes) {
+        var response = s3Client.putObject(PutObjectRequest.builder()
+                .bucket(bucket).key(key).contentType(canonicalContentType("text/plain")).build(),
+                RequestBody.fromBytes(bytes));
+        return trimQuotes(response.eTag());
     }
 
     public byte[] readObject(String key) {

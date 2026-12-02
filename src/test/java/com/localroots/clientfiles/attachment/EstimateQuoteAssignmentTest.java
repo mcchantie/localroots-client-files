@@ -31,6 +31,19 @@ class EstimateQuoteAssignmentTest {
         verify(contacts).createFromEstimateQuote(tenant,new ContactRequest("Mary Ann","De La Cruz","Mary Ann De La Cruz",null,null,"Created from a formal quote request for estimate "+estimate));
         verify(jdbc).update(anyString(),eq(tenant),eq(id),eq(estimate),eq(contact));
     }
+    @Test void unassignedEstimateReusesTheContactMatchingTheSubmittedPhone() {
+        var a = attachment(null);
+        when(repo.lockForEstimateQuote(id, tenant)).thenReturn(Optional.of(a));
+        prior(List.of());
+        when(contacts.findForEstimateQuote(tenant, "7135550100", null)).thenReturn(Optional.of(contact));
+        when(contacts.get(tenant, contact)).thenReturn(response());
+
+        var request = new EstimateQuoteAssignmentService.Request(estimate, "Mary", "Smith", "7135550100", null);
+        assertEquals(contact, service.assign(tenant, id, request).contactId());
+        assertEquals(contact, a.getContactId());
+        verify(contacts, never()).createFromEstimateQuote(any(), any());
+    }
+
     @Test void repeatedDeliveryReturnsTheRecordedContactWithoutCreatingAnother() {
         when(repo.lockForEstimateQuote(id,tenant)).thenReturn(Optional.of(attachment(contact)));prior(List.of(contact));
         assertEquals(contact,service.assign(tenant,id,request()).contactId());verifyNoInteractions(contacts);
