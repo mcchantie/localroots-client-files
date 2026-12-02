@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -35,6 +36,20 @@ public class ContactService {
     public ContactResponse createFromEstimateQuote(UUID tenantId, ContactRequest request) {
         if (!hasText(request.firstName())) throw new ApiException(HttpStatus.BAD_REQUEST,"Name is required","Enter the customer's first name.");
         return createInternal(tenantId,request,true);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<UUID> findForEstimateQuote(UUID tenantId, String phone, String email) {
+        String digits = normalizePhone(phone);
+        String normalizedEmail = hasText(email) ? email.trim().toLowerCase(Locale.ROOT) : null;
+        if (digits == null && normalizedEmail == null) return Optional.empty();
+
+        var matches = repository.findForEstimateQuote(tenantId, digits, normalizedEmail, PageRequest.of(0, 2));
+        if (matches.size() > 1) {
+            throw new ApiException(HttpStatus.CONFLICT, "Contact matching requires review",
+                    "More than one contact matches the phone or email on this request.");
+        }
+        return matches.stream().findFirst().map(ContactEntity::getId);
     }
 
     private ContactResponse createInternal(UUID tenantId, ContactRequest request, boolean allowNameOnly) {

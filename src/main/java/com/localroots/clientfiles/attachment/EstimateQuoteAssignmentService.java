@@ -32,6 +32,9 @@ public class EstimateQuoteAssignmentService {
             (r,n)->r.getObject(1,UUID.class),tenantId,attachmentId);
         if(!prior.isEmpty()) return new Response(prior.get(0));
         UUID contactId=attachment.getContactId();
+        if (contactId == null) {
+            contactId = contacts.findForEstimateQuote(tenantId, request.phone(), request.email()).orElse(null);
+        }
         String first=request.firstName().trim(),last=request.lastName()==null?null:request.lastName().trim();
         String display=(first+" "+(last==null?"":last)).trim();
         if(contactId==null) {

@@ -83,7 +83,8 @@ public class SecurityConfig {
                         // This narrow read authenticates its tenant-scoped CRM service key in the controller.
                         .requestMatchers(HttpMethod.GET, "/api/internal/crm/contacts/*/files/*").permitAll()
                         // This single internal operation authenticates the service key in its controller.
-                        .requestMatchers(HttpMethod.POST, "/api/internal/estimator/attachments/*/quote-request").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/internal/estimator/attachments/*/quote-request",
+                                "/api/internal/estimator/attachments/quote-requests/*").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/actuator/health",

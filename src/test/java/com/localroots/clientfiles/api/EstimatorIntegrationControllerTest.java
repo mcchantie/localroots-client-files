@@ -14,7 +14,8 @@ class EstimatorIntegrationControllerTest {
     final String key="a-shared-server-integration-key-over-32-characters";
     final UUID tenantA=UUID.randomUUID(),tenantB=UUID.randomUUID(),attachment=UUID.randomUUID(),estimate=UUID.randomUUID();
     final EstimateQuoteAssignmentService assignments=mock(EstimateQuoteAssignmentService.class);
-    final EstimatorIntegrationController controller=new EstimatorIntegrationController(assignments,key);
+    final QuoteRequestArchive archive=mock(QuoteRequestArchive.class);
+    final EstimatorIntegrationController controller=new EstimatorIntegrationController(assignments,archive,key);
     EstimateQuoteAssignmentService.Request request() {return new EstimateQuoteAssignmentService.Request(estimate,"Mary","Smith",null,null);}
     @Test void authenticatesTheServiceAndSupportsDifferentTenantsWithoutAccountLogin() {
         var a=new EstimateQuoteAssignmentService.Response(UUID.randomUUID());var b=new EstimateQuoteAssignmentService.Response(UUID.randomUUID());
@@ -31,7 +32,7 @@ class EstimatorIntegrationControllerTest {
         verifyNoInteractions(assignments);
     }
     @Test void integrationIsDisabledWithoutAStrongConfiguredKey() {
-        var disabled=new EstimatorIntegrationController(assignments,"");
+        var disabled=new EstimatorIntegrationController(assignments,archive,"");
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE,assertThrows(ApiException.class,()->disabled.assignQuote(attachment,key,tenantA.toString(),request())).getStatus());
         verifyNoInteractions(assignments);
     }
@@ -41,10 +42,19 @@ class EstimatorIntegrationControllerTest {
         }
         verifyNoInteractions(assignments);
     }
+    @Test void savingRequestDetailsRequiresTheServiceKey() {
+        UUID requestId = UUID.randomUUID();
+        var body = new QuoteRequestArchive.Request(estimate, null, "Customer selected a light application");
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ApiException.class,
+            () -> controller.saveRequest(requestId, null, tenantA.toString(), body)).getStatus());
+        verifyNoInteractions(archive);
+        controller.saveRequest(requestId, key, tenantA.toString(), body);
+        verify(archive).save(tenantA, requestId, body);
+    }
     @Test void validServiceKeyCannotMoveAnAttachmentUnderTheWrongTenant() {
         var repo=mock(AttachmentRepository.class);var contacts=mock(ContactService.class);var jdbc=mock(JdbcTemplate.class);
         when(repo.lockForEstimateQuote(attachment,tenantA)).thenReturn(Optional.empty());
-        var scopedController=new EstimatorIntegrationController(new EstimateQuoteAssignmentService(repo,contacts,jdbc),key);
+        var scopedController=new EstimatorIntegrationController(new EstimateQuoteAssignmentService(repo,contacts,jdbc),archive,key);
         assertEquals(HttpStatus.NOT_FOUND,assertThrows(ApiException.class,()->scopedController.assignQuote(attachment,key,tenantA.toString(),request())).getStatus());
         verify(repo).lockForEstimateQuote(attachment,tenantA);verifyNoInteractions(contacts,jdbc);
     }
