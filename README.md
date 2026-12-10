@@ -26,6 +26,12 @@ Sign in with your existing **CRM email and password**. Client Files now reads th
 
 This is one stored identity, with separate app sessions for now. A future login portal should authenticate through a dedicated authentication service and provide SSO to all apps; the account table can move out of the CRM database at that point.
 
+## Backend CORS
+
+Set `CORS_ALLOWED_ORIGINS` on the Client Files backend to the public HTTPS origin of the UI. Separate multiple origins with commas. Include the scheme and omit paths and trailing slashes. Local development defaults to `http://localhost:5183`. If a deployment needs origin patterns, configure them separately with `CORS_ALLOWED_ORIGIN_PATTERNS`.
+
+This replaces `CLIENT_FILES_ALLOWED_ORIGINS` and `CLIENT_FILES_ALLOWED_ORIGIN_PATTERNS`. Stage the new variables before deploying. Direct browser uploads and downloads also use the bucket's CORS settings.
+
 ## Railway Storage Bucket
 
 Create a Bucket in the same Railway environment as the Client Files API. In the
@@ -78,7 +84,7 @@ Client Files owns the existing `contact_attachments` table in the shared CRM dat
 Do not delete it. CRM V104 adds shared contact links and copies attachment associations
 into lightweight CRM file references; no file bytes or IDs move.
 
-Configure `CLIENT_FILES_CRM_API_KEY` (a unique secret of at least 32 characters, shared
+Configure `CRM_TO_CLIENT_FILES_API_KEY` (a unique secret of at least 32 characters, shared
 only with the CRM backend) and `CLIENT_FILES_CRM_TENANT_ID` (defaults to
 `CLIENT_FILES_TENANT_ID`). The authenticated internal read
 `GET /api/internal/crm/contacts/{contactId}/files/{fileId}` returns 204 only when a

@@ -163,7 +163,7 @@ public class SecurityConfig {
                 throw new IllegalStateException("CLIENT_FILES_ALLOW_TENANT_HEADER must remain false in production.");
             }
             if (cors.getAllowedOrigins().isEmpty() && cors.getAllowedOriginPatterns().isEmpty()) {
-                throw new IllegalStateException("Configure at least one Base44 origin using CLIENT_FILES_ALLOWED_ORIGINS or CLIENT_FILES_ALLOWED_ORIGIN_PATTERNS.");
+                throw new IllegalStateException("Configure at least one frontend origin using CORS_ALLOWED_ORIGINS or CORS_ALLOWED_ORIGIN_PATTERNS.");
             }
             log.info("Production security configuration validation completed successfully");
         };
