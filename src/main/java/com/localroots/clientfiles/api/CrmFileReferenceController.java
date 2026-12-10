@@ -18,7 +18,7 @@ public class CrmFileReferenceController {
     private final String apiKey;
     private final String allowedTenant;
     public CrmFileReferenceController(AttachmentRepository attachments,
-            @Value("${CLIENT_FILES_CRM_API_KEY:}") String apiKey,
+            @Value("${CRM_TO_CLIENT_FILES_API_KEY:}") String apiKey,
             @Value("${CLIENT_FILES_CRM_TENANT_ID:${CLIENT_FILES_TENANT_ID:}}") String allowedTenant) {
         this.attachments=attachments; this.apiKey=apiKey; this.allowedTenant=allowedTenant;
     }

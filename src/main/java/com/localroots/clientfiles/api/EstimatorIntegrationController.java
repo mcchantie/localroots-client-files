@@ -19,7 +19,7 @@ public class EstimatorIntegrationController {
     private final QuoteRequestArchive archive;
     private final String apiKey;
     public EstimatorIntegrationController(EstimateQuoteAssignmentService assignments, QuoteRequestArchive archive,
-        @Value("${CLIENT_FILES_ESTIMATOR_API_KEY:}") String apiKey) {
+        @Value("${ESTIMATOR_TO_CLIENT_FILES_API_KEY:}") String apiKey) {
         this.assignments=assignments;this.archive=archive;this.apiKey=apiKey;
     }
     @PostMapping("/{attachmentId}/quote-request")

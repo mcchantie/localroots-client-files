@@ -38,7 +38,7 @@ class EstimatorIntegrationSecurityTest {
     String body() {return "{\"estimateId\":\""+estimate+"\",\"firstName\":\"Mary\",\"lastName\":\"Smith\"}";}
     @BeforeEach void setup() {
         context=new AnnotationConfigWebApplicationContext();context.setServletContext(new MockServletContext());
-        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",Map.of("CLIENT_FILES_ESTIMATOR_API_KEY",KEY)));
+        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",Map.of("ESTIMATOR_TO_CLIENT_FILES_API_KEY",KEY)));
         context.register(Config.class);context.refresh();
         mvc=org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context).addFilters(context.getBean(FilterChainProxy.class)).build();
         when(context.getBean(EstimateQuoteAssignmentService.class).assign(eq(tenant),eq(attachment),any())).thenReturn(new EstimateQuoteAssignmentService.Response(contact));

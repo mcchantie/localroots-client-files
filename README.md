@@ -78,7 +78,7 @@ Client Files owns the existing `contact_attachments` table in the shared CRM dat
 Do not delete it. CRM V104 adds shared contact links and copies attachment associations
 into lightweight CRM file references; no file bytes or IDs move.
 
-Configure `CLIENT_FILES_CRM_API_KEY` (a unique secret of at least 32 characters, shared
+Configure `CRM_TO_CLIENT_FILES_API_KEY` (a unique secret of at least 32 characters, shared
 only with the CRM backend) and `CLIENT_FILES_CRM_TENANT_ID` (defaults to
 `CLIENT_FILES_TENANT_ID`). The authenticated internal read
 `GET /api/internal/crm/contacts/{contactId}/files/{fileId}` returns 204 only when a
